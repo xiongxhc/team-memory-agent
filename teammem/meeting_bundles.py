@@ -30,7 +30,7 @@ READY_FILENAME = "READY"
 BUNDLE_FILENAMES = (MEETING_FILENAME, AUDIO_FILENAME, MANIFEST_FILENAME, READY_FILENAME)
 
 ORGANIZER_SOURCES = ("reservation", "calendar_event")
-ORGANIZER_UNRESOLVED_REASON = "instant_meeting"
+ORGANIZER_UNRESOLVED_REASONS = ("instant_meeting", "organizer_unresolved")
 RUNTIME_PROFILES = ("offline", "online")
 AUDIO_ENCRYPTION_SCHEMES = ("age-x25519", "aes-256-gcm")
 SEGMENT_STAGES = ("live_stream", "final_batch")
@@ -270,10 +270,10 @@ def _validate_organizer(data: dict) -> None:
     if organizer is None:
         if data["organizer_source"] is not None:
             raise _error("organizer_source must be null when organizer is null")
-        if data["organizer_unresolved_reason"] != ORGANIZER_UNRESOLVED_REASON:
+        if data["organizer_unresolved_reason"] not in ORGANIZER_UNRESOLVED_REASONS:
             raise _error(
-                "organizer_unresolved_reason must be "
-                f'"{ORGANIZER_UNRESOLVED_REASON}" when organizer is null'
+                'organizer_unresolved_reason must be "instant_meeting" or '
+                '"organizer_unresolved" when organizer is null'
             )
         return
     _object(organizer, _ORGANIZER_KEYS, "organizer")

@@ -557,6 +557,28 @@ def test_null_organizer_requires_the_instant_meeting_reason(tmp_path):
     assert "instant_meeting" in _reject(tmp_path, payload)
 
 
+def test_null_organizer_accepts_the_organizer_unresolved_reason(tmp_path):
+    payload = _fixture(MINIMAL)
+    payload["organizer_unresolved_reason"] = "organizer_unresolved"
+    bundle = _load(tmp_path, payload)
+    assert bundle.payload["organizer"] is None
+    assert bundle.payload["organizer_unresolved_reason"] == "organizer_unresolved"
+
+
+def test_null_organizer_still_refuses_an_unknown_reason(tmp_path):
+    payload = _fixture(MINIMAL)
+    payload["organizer_unresolved_reason"] = "lookup_failed"
+    message = _reject(tmp_path, payload)
+    assert "organizer_unresolved_reason" in message
+    assert '"organizer_unresolved"' in message
+
+
+def test_present_organizer_refuses_the_organizer_unresolved_reason(tmp_path):
+    payload = _fixture(COMPLETE)
+    payload["organizer_unresolved_reason"] = "organizer_unresolved"
+    assert "organizer_unresolved_reason" in _reject(tmp_path, payload)
+
+
 def test_present_organizer_must_not_carry_an_unresolved_reason(tmp_path):
     payload = _fixture(COMPLETE)
     payload["organizer_unresolved_reason"] = "instant_meeting"

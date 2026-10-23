@@ -302,6 +302,17 @@ def test_null_organizer_renders_the_fixed_instant_meeting_line(tmp_path):
     assert "host" not in note.casefold()
 
 
+def test_null_organizer_with_unresolved_reason_renders_not_available(tmp_path):
+    payload = _payload()
+    payload["organizer"] = None
+    payload["organizer_source"] = None
+    payload["organizer_unresolved_reason"] = "organizer_unresolved"
+    note = _note(_render(tmp_path, _seeded(tmp_path, payload)))
+    assert _sections(note)["Organizer"].strip() == "Not available"
+    assert "instant meeting" not in note.casefold()
+    assert "host" not in note.casefold()
+
+
 # --- participants and per-person summaries ----------------------------------
 
 

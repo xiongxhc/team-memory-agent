@@ -33,7 +33,10 @@ from .queries import week_label, week_monday
 
 DISPLAY_TZ = timezone.utc
 MEETINGS_DIR = "Meetings"
-ORGANIZER_UNAVAILABLE = "Not available (instant meeting)"
+ORGANIZER_UNAVAILABLE = {
+    "instant_meeting": "Not available (instant meeting)",
+    "organizer_unresolved": "Not available",
+}
 NONE_LINE = "- none\n"
 # The one spelling of a canonical note filename. `render.py` builds the same
 # string from ledger facts when it verifies the vault
@@ -271,12 +274,13 @@ def _organizer(meeting: dict, folders: dict[str, str], naming: VaultNaming) -> s
     """The organizer's name, or the fixed line when the meeting had none.
 
     An instant meeting has no reservation and no calendar event, so no organizer
-    is recorded. The host of the client session is not the organizer and is
+    is recorded. Any other meeting whose organizer could not be resolved gets
+    the plain line. The host of the client session is not the organizer and is
     never rendered here.
     """
     organizer = meeting["organizer"]
     if organizer is None:
-        return f"{ORGANIZER_UNAVAILABLE}\n"
+        return f"{ORGANIZER_UNAVAILABLE[meeting['organizer_unresolved_reason']]}\n"
     folder = folders.get(organizer["person_id"])
     if folder:
         return f"{naming.person_link(folder, 2)}\n"

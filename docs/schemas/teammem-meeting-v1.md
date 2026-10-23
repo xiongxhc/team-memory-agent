@@ -92,7 +92,7 @@ and front matter.
 | `ended_at` | instant | ≥ `started_at`. Drives audio expiry. |
 | `organizer` | object or `null` | See [Organizer](#organizer). |
 | `organizer_source` | string or `null` | `reservation` or `calendar_event`; `null` only when `organizer` is `null`. |
-| `organizer_unresolved_reason` | string or `null` | Exactly `instant_meeting` when `organizer` is `null`; `null` otherwise. |
+| `organizer_unresolved_reason` | string or `null` | `instant_meeting` or `organizer_unresolved` when `organizer` is `null`; `null` otherwise. |
 | `transcript_complete` | boolean | `false` means Meeting Agent still owes a higher revision. |
 | `summary` | string | Non-blank, ≤ 20000 chars. The whole-meeting note synthesis. |
 | `participants` | array | Non-empty. See [Participants](#participants). |
@@ -128,8 +128,13 @@ inferred from the attendee list.
 An instant meeting has no reservation and no calendar event, so it has no
 organizer. That case is `"organizer": null`, `"organizer_source": null`,
 `"organizer_unresolved_reason": "instant_meeting"`. The meeting is still
-stored and published; only the organizer notification fails closed. No other
-unresolved reason is accepted in v1.
+stored and published; only the organizer notification fails closed. A meeting
+that should have an organizer but whose organizer could not be resolved uses
+`"organizer_unresolved_reason": "organizer_unresolved"` and renders as "Not
+available". No other unresolved reason is accepted. This value was added
+without a new schema identifier because every existing v1 and v2 bundle stays
+valid and renders unchanged; a producer must not emit it to a hub that predates
+it, which rejects the bundle as invalid.
 
 The organizer need not be a participant.
 
