@@ -29,7 +29,7 @@ MANIFEST_FILENAME = "manifest.json"
 READY_FILENAME = "READY"
 BUNDLE_FILENAMES = (MEETING_FILENAME, AUDIO_FILENAME, MANIFEST_FILENAME, READY_FILENAME)
 
-ORGANIZER_SOURCES = ("reservation", "calendar_event")
+ORGANIZER_SOURCES = ("reservation", "calendar_event", "meeting_list")
 ORGANIZER_UNRESOLVED_REASONS = ("instant_meeting", "organizer_unresolved")
 RUNTIME_PROFILES = ("offline", "online")
 AUDIO_ENCRYPTION_SCHEMES = ("age-x25519", "aes-256-gcm")
@@ -280,7 +280,7 @@ def _validate_organizer(data: dict) -> None:
     _line(organizer, "person_id", MAX_ID, "organizer ")
     _line(organizer, "display_name", MAX_NAME, "organizer ")
     if data["organizer_source"] not in ORGANIZER_SOURCES:
-        raise _error("organizer_source must be reservation or calendar_event")
+        raise _error("organizer_source must be reservation, calendar_event or meeting_list")
     if data["organizer_unresolved_reason"] is not None:
         raise _error("organizer_unresolved_reason must be null when organizer is present")
 

@@ -91,7 +91,7 @@ and front matter.
 | `started_at` | instant | Whole seconds; equals the `occurrence_id` start. |
 | `ended_at` | instant | ≥ `started_at`. Drives audio expiry. |
 | `organizer` | object or `null` | See [Organizer](#organizer). |
-| `organizer_source` | string or `null` | `reservation` or `calendar_event`; `null` only when `organizer` is `null`. |
+| `organizer_source` | string or `null` | `reservation`, `calendar_event` or `meeting_list`; `null` only when `organizer` is `null`. |
 | `organizer_unresolved_reason` | string or `null` | `instant_meeting` or `organizer_unresolved` when `organizer` is `null`; `null` otherwise. |
 | `transcript_complete` | boolean | `false` means Meeting Agent still owes a higher revision. |
 | `summary` | string | Non-blank, ≤ 20000 chars. The whole-meeting note synthesis. |
@@ -114,10 +114,11 @@ attendance intervals per person.
 ### Organizer
 
 The organizer is the person who created the meeting: the Feishu reservation
-`reserve_user_id` (`organizer_source: "reservation"`) or the calendar event
-organizer (`organizer_source: "calendar_event"`). It is never `host_user`,
-never the current host or co-host, never whoever invited the agent, and never
-inferred from the attendee list.
+`reserve_user_id` (`organizer_source: "reservation"`), the calendar event
+organizer (`organizer_source: "calendar_event"`), or the organizer returned by
+the provider's meeting list lookup (`organizer_source: "meeting_list"`). It is
+never `host_user`, never the current host or co-host, never whoever invited the
+agent, and never inferred from the attendee list.
 
 ```json
 "organizer": {"person_id": "ou_ada", "display_name": "Ada Chen"},
@@ -131,10 +132,12 @@ organizer. That case is `"organizer": null`, `"organizer_source": null`,
 stored and published; only the organizer notification fails closed. A meeting
 that should have an organizer but whose organizer could not be resolved uses
 `"organizer_unresolved_reason": "organizer_unresolved"` and renders as "Not
-available". No other unresolved reason is accepted. This value was added
-without a new schema identifier because every existing v1 and v2 bundle stays
-valid and renders unchanged; a producer must not emit it to a hub that predates
-it, which rejects the bundle as invalid.
+available". No other unresolved reason is accepted.
+
+`meeting_list` and `organizer_unresolved` were added without a new schema
+identifier because every existing v1 and v2 bundle stays valid and renders
+unchanged. A producer must not emit either value to a hub that predates them;
+such a hub rejects the bundle as invalid.
 
 The organizer need not be a participant.
 

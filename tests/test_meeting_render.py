@@ -292,6 +292,16 @@ def test_organizer_section_names_the_organizer(tmp_path):
     assert "host" not in note.casefold()                     # never a host name
 
 
+def test_meeting_list_organizer_renders_like_a_reservation_organizer(tmp_path):
+    payload = _payload()
+    payload["organizer_source"] = "meeting_list"
+    note = _note(_render(tmp_path, _seeded(tmp_path, payload)))
+    organizer = _sections(note)["Organizer"].strip()
+    assert organizer == "[Ada Chen](../../Person/Ada%20Chen/README.md)"
+    assert "Organizer identified from: meeting_list" in note
+    assert "host" not in note.casefold()
+
+
 def test_null_organizer_renders_the_fixed_instant_meeting_line(tmp_path):
     payload = _payload()
     payload["organizer"] = None

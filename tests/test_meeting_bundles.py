@@ -579,6 +579,28 @@ def test_present_organizer_refuses_the_organizer_unresolved_reason(tmp_path):
     assert "organizer_unresolved_reason" in _reject(tmp_path, payload)
 
 
+def test_organizer_source_accepts_meeting_list(tmp_path):
+    payload = _fixture(COMPLETE)
+    payload["organizer_source"] = "meeting_list"
+    bundle = _load(tmp_path, payload)
+    assert bundle.payload["organizer_source"] == "meeting_list"
+    assert bundle.payload["organizer"] is not None
+
+
+def test_organizer_source_still_refuses_an_unknown_source(tmp_path):
+    payload = _fixture(COMPLETE)
+    payload["organizer_source"] = "attendee_list"
+    message = _reject(tmp_path, payload)
+    assert "organizer_source" in message
+    assert "meeting_list" in message
+
+
+def test_null_organizer_refuses_the_meeting_list_source(tmp_path):
+    payload = _fixture(MINIMAL)
+    payload["organizer_source"] = "meeting_list"
+    assert "organizer_source" in _reject(tmp_path, payload)
+
+
 def test_present_organizer_must_not_carry_an_unresolved_reason(tmp_path):
     payload = _fixture(COMPLETE)
     payload["organizer_unresolved_reason"] = "instant_meeting"

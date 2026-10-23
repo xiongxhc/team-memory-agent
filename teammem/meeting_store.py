@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS meetings (
   ended_at TEXT NOT NULL,
   organizer_feishu_id TEXT,            -- NULL only for instant meetings
   organizer_name TEXT,
-  organizer_source TEXT,               -- 'reservation' | 'calendar_event' | NULL
+  organizer_source TEXT,               -- 'reservation' | 'calendar_event' | 'meeting_list' | NULL
   runtime_profile TEXT NOT NULL,
   transcript_complete INTEGER NOT NULL,
   FOREIGN KEY (occurrence_id, current_revision)
