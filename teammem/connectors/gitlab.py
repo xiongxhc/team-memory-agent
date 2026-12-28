@@ -20,6 +20,8 @@ from .config import ConnectorSettings
 _PER_PAGE = 100
 _RATE_LIMIT_RETRIES = 5
 _RATE_LIMIT_WAIT_BUDGET = 300
+# Slack for branches whose tip carries an older date than the commits below it.
+_STALE_BRANCH_MARGIN = timedelta(days=8)
 # GitLab reserves this username namespace for group/project access-token bot
 # accounts; humans cannot register such names.
 _TOKEN_BOT_RE = re.compile(r"(group|project)_\d+_bot_")
@@ -216,6 +218,9 @@ class GitLabConnector:
                 {},
             )
             for branch in branches:
+                tip_date = (branch.get("commit") or {}).get("committed_date")
+                if tip_date and _parse_iso8601(tip_date) < since_time - _STALE_BRANCH_MARGIN:
+                    continue
                 for commit in self._paginate(
                     fetch_json,
                     f"/projects/{p['id']}/repository/commits",

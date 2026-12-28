@@ -23,6 +23,9 @@ Notable changes to Team Memory Agent and MemberKit are documented here.
   (`group_N_bot_…`/`project_N_bot_…`) are always skipped; the new
   `exclude_note_authors` connector option excludes further bot accounts.
 
+- GitLab collection no longer requests commits for branches whose latest commit
+  is more than 8 days older than the lookback, which removes most requests in
+  repositories with many old branches.
 - Full runs reconcile the current and previous report weeks. Current-week Work
   Journals are provisional Monday through Thursday, become Friday checkpoints,
   and can incorporate late evidence over the weekend.
