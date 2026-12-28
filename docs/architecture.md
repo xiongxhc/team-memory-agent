@@ -72,6 +72,8 @@ independently.
 
 GitLab branch activity is collected by paginating repository branches, then
 paginating each branch's commits with `ref_name` and the lookback boundary.
+Branches whose latest commit is more than 8 days older than that boundary (15
+days with the default lookback) are skipped without a commit request.
 Commits reachable only from tags are excluded, and `(project_id, sha)` is
 emitted once per collection. `collect_mr_commits` defaults to `true` and
 supplements that result with all unseen MR commits from MRs merged inside the

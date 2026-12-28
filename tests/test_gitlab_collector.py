@@ -347,6 +347,31 @@ def test_same_commit_reachable_from_multiple_branches_is_emitted_once():
     assert len([event for event in events if event.kind == "commit"]) == 1
 
 
+def test_branches_with_old_tips_are_skipped_beyond_the_safety_margin():
+    # Default lookback is 7 days plus an 8-day margin: the cutoff is 15 days.
+    requested: list[str] = []
+    branches = [
+        {"name": "recent", "commit": {"committed_date": "2026-07-14T09:00:00Z"}},
+        {"name": "in-margin", "commit": {"committed_date": "2026-07-01T00:00:00Z"}},
+        {"name": "at-cutoff", "commit": {"committed_date": "2026-06-30T04:00:00+04:00"}},
+        {"name": "stale", "commit": {"committed_date": "2026-06-29T23:59:59Z"}},
+        {"name": "no-tip-date"},
+    ]
+
+    def fetch(path, params):
+        if path == "/groups/42/projects":
+            return PROJECTS if params["page"] == 1 else []
+        if path == "/projects/1/repository/branches":
+            return branches if params["page"] == 1 else []
+        if path == "/projects/1/repository/commits":
+            requested.append(params["ref_name"])
+        return []
+
+    _collect_result(fetch)
+
+    assert requested == ["recent", "in-margin", "at-cutoff", "no-tip-date"]
+
+
 def test_tag_only_commit_is_not_collected():
     branch_commit = dict(COMMIT, id="sha-branch")
     tag_only_commit = dict(COMMIT, id="sha-tag-only")
