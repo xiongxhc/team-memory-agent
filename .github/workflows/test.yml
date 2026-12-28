@@ -30,7 +30,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e '.[dev,chat,chat-documents,chat-test]'
-      - run: pytest -q tests/test_chat_*.py --ignore=tests/test_chat_document_worker.py
+      # Document tests run in the container below. --ignore has no effect on files
+      # the glob already names, so they must be deselected.
+      - run: pytest -q tests/test_chat_*.py --deselect tests/test_chat_document_worker.py
       # Only synthetic source is copied into this disposable parser-test container.
       # It has no network, host mounts or credentials; nested namespaces need privilege.
       - run: docker build --target test -f scripts/chat-document-runtime.Dockerfile -t teammem-parser-test .
